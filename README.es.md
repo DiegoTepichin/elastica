@@ -25,7 +25,7 @@ La forma habitual de medir la elasticidad precio, una regresión de log cantidad
 | OLS + los mismos controles, lineales | 0.55 | +0.55 |
 | **elastica (DML)** | **0.12** | **+0.09** |
 
-El intervalo de confianza al 95 % de elastica contiene el valor real en el 80 % de las corridas. La diferencia contra 95 % viene de los picos de ventas: con dos años de datos diarios los modelos auxiliares no los aprenden del todo, lo que deja un sesgo pequeño hacia cero. Sin los picos, la cobertura es de 19 de 20 corridas. Reprodúcelo con `uv run --group docs python examples/benchmark.py`.
+El intervalo de confianza al 95 % de elastica contiene el valor real en el 80 % de estas 50 corridas. Un [estudio de cobertura](https://github.com/DiegoTepichin/elastica/blob/main/docs/coverage/README.md) más grande midió 84.0 % (intervalo de Wilson al 95 %: 80.9 % a 86.7 %, 600 corridas) con la simulación por defecto y el control `promo`. La diferencia viene de un sesgo hacia cero, no de intervalos demasiado estrechos: los errores estándar coinciden con la dispersión de las estimaciones. Los picos de ventas explican solo una parte. Sin ellos la cobertura es de 89 %; con la mitad de la confusión por defecto de temporada y picos es de 95 %, y con el doble, de 35 %. Reproduce el benchmark con `uv run --group docs python examples/benchmark.py` y el estudio con `uv run python scripts/coverage_study.py` (unos 19 minutos en un Apple M4 de 10 núcleos).
 
 ## Instalación
 
@@ -121,7 +121,7 @@ for item in elastica.estimate(panel):
 Más:
 
 - `elastica.estimate(panel, pooled=True)`: una sola estimación para todos los productos con efectos fijos por producto, para SKUs con poca historia.
-- `elastica.EstimateOptions(learner=..., folds=Folds.TIME, n_folds=5, n_repeats=3, confidence=0.9)`: cualquier regresor de scikit-learn sirve como `learner`. Las particiones por bloques de tiempo son más conservadoras y necesitan unas tres temporadas de historia.
+- `elastica.EstimateOptions(learner=..., folds=Folds.TIME, n_folds=5, n_repeats=3, confidence=0.9)`: cualquier regresor de scikit-learn sirve como `learner`. Las particiones por bloques de tiempo separan periodos vecinos, pero en el [estudio de cobertura](https://github.com/DiegoTepichin/elastica/blob/main/docs/coverage/README.md) con el control `promo` sus intervalos al 95 % contuvieron el valor real en el 4.7 % de las corridas con dos años de datos diarios y en el 61 % con tres o cuatro años, contra 84 % a 86 % con las particiones aleatorias por defecto en dos o cuatro años. Sus estimaciones quedaron sesgadas hacia cero y sus intervalos fueron demasiado estrechos, así que no las tomes como la opción más prudente.
 - `elastica.estimate_elasticity(y, d, x)`: el estimador sobre arreglos.
 - `elastica.demand_curve(...)`, `estimates_frame`, `recommendations_frame`: tablas para graficar y reportar.
 

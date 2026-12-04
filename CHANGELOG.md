@@ -9,6 +9,10 @@ All notable changes to this project are documented here. The format follows [Kee
 - `SimulationConfig.price_autocorrelation` and `demand_autocorrelation`: optional AR(1) noise in the simulated price and demand. Both default to 0, which generates the same data as before.
 - `scripts/coverage_study.py`: a Monte Carlo study of how often the 95 % confidence interval contains the true elasticity, across sample size, confounding strength, autocorrelated noise, random or time folds, and with or without a control. Results are in `docs/coverage/`.
 
+### Fixed
+
+- The README (EN / ES) no longer says that time-blocked folds are more conservative: with the `promo` control, the coverage study found that they covered the truth less often than random folds. It also corrects the claims that coverage without the sales peaks is 19 of 20 runs (89 % in the study) and that the peaks alone explain the shortfall from 95 %.
+
 ## [1.0.1] - 2026-11-27
 
 ### Fixed
