@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `SimulationConfig.price_autocorrelation` and `demand_autocorrelation`: optional AR(1) noise in the simulated price and demand. Both default to 0, which generates the same data as before.
+- `scripts/coverage_study.py`: a Monte Carlo study of how often the 95 % confidence interval contains the true elasticity, across sample size, confounding strength, autocorrelated noise, random or time folds, and with or without a control. Results are in `docs/coverage/`.
+
 ## [1.0.1] - 2026-11-27
 
 ### Fixed
@@ -26,5 +33,6 @@ First public release.
 - `elastica` CLI with `simulate`, `estimate` and `price`.
 - Reproducible benchmark (`examples/benchmark.py`).
 
+[Unreleased]: https://github.com/DiegoTepichin/elastica/compare/v1.0.1...HEAD
 [1.0.1]: https://github.com/DiegoTepichin/elastica/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/DiegoTepichin/elastica/releases/tag/v1.0.0
