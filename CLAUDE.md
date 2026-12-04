@@ -31,6 +31,7 @@ v1.0 scope and out-of-scope list live in `docs/PLAN.md`. Ideas beyond it go to G
 - `uv run ruff check .` / `uv run ruff format --check .` / `uv run mypy .` / `uv run pytest`: the CI checks.
 - `uv run elastica simulate|estimate|price ...`: the CLI (see README).
 - `uv run --group docs python examples/benchmark.py [n]`: regenerate `docs/benchmark.svg` and the README table.
+- `uv run python scripts/coverage_study.py`: regenerate `docs/coverage/results.{json,md}` (about 19 minutes on a 10-core M4).
 - `uv build`: build the sdist and wheel.
 
 ## Structure
@@ -38,4 +39,5 @@ v1.0 scope and out-of-scope list live in `docs/PLAN.md`. Ideas beyond it go to G
 - `src/elastica/`: `simulate`, `data`, `dml`, `estimate`, `pricing`, `cli`.
 - `tests/`: one module per source module; statistical recovery tests use fixed seeds.
 - `examples/benchmark.py`: the README benchmark.
-- `docs/`: `PLAN.md` and `benchmark.svg`.
+- `scripts/coverage_study.py`: Monte Carlo coverage study of the confidence intervals.
+- `docs/`: `PLAN.md`, `benchmark.svg` and the coverage study in `coverage/`.
