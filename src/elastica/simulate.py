@@ -39,12 +39,19 @@ class SimulationConfig:
     promo_lift: float = 0.3
     price_noise: float = 0.08
     demand_noise: float = 0.15
+    price_autocorrelation: float = 0.0
+    """AR(1) coefficient of the daily price noise; 0 keeps it independent from day to day."""
+    demand_autocorrelation: float = 0.0
+    """AR(1) coefficient of the daily demand noise; 0 keeps it independent from day to day."""
     margin: float = 0.55
     seed: int = 7
 
     def __post_init__(self) -> None:
         if self.n_products < 1 or self.n_days < 1:
             raise ValueError("n_products and n_days must be at least 1")
+        for name in ("price_autocorrelation", "demand_autocorrelation"):
+            if not -1 < getattr(self, name) < 1:
+                raise ValueError(f"{name} must be between -1 and 1")
 
 
 def simulate(config: SimulationConfig | None = None) -> Simulation:
@@ -70,7 +77,7 @@ def simulate(config: SimulationConfig | None = None) -> Simulation:
             + cfg.season_on_price * season
             + cfg.peak_on_price * peak
             - cfg.promo_discount * promo
-            + rng.normal(0, cfg.price_noise, cfg.n_days)
+            + _ar1(rng.normal(0, cfg.price_noise, cfg.n_days), cfg.price_autocorrelation)
         )
         log_demand = (
             np.log(cfg.base_quantity)
@@ -79,7 +86,7 @@ def simulate(config: SimulationConfig | None = None) -> Simulation:
             + cfg.peak_on_demand * peak
             + cfg.promo_lift * promo
             + 0.25 * weekend
-            + rng.normal(0, cfg.demand_noise, cfg.n_days)
+            + _ar1(rng.normal(0, cfg.demand_noise, cfg.n_days), cfg.demand_autocorrelation)
         )
         frames.append(
             pd.DataFrame(
@@ -94,6 +101,18 @@ def simulate(config: SimulationConfig | None = None) -> Simulation:
             )
         )
     return Simulation(pd.concat(frames, ignore_index=True), truth)
+
+
+def _ar1(innovations: np.ndarray, rho: float) -> np.ndarray:
+    """Stationary AR(1) noise with the variance of ``innovations``; them as is when rho is 0."""
+    if rho == 0:
+        return innovations
+    series = np.empty_like(innovations)
+    series[0] = innovations[0]
+    scale = np.sqrt(1 - rho**2)
+    for day in range(1, len(innovations)):
+        series[day] = rho * series[day - 1] + scale * innovations[day]
+    return series
 
 
 def _peaks(day_of_year: np.ndarray) -> np.ndarray:
