@@ -25,7 +25,7 @@ The usual way to measure price elasticity, regressing log quantity on log price,
 | OLS + the same controls, linear | 0.55 | +0.55 |
 | **elastica (DML)** | **0.12** | **+0.09** |
 
-elastica's 95 % confidence interval contains the true value in 80 % of runs. The shortfall from 95 % comes from the sharp sales peaks: with two years of daily data the nuisance models cannot fully learn them, which leaves a small bias toward zero. Without the peaks, coverage is 19 of 20 runs. Reproduce it with `uv run --group docs python examples/benchmark.py`.
+elastica's 95 % confidence interval contains the true value in 80 % of these 50 runs. A larger [coverage study](https://github.com/DiegoTepichin/elastica/blob/main/docs/coverage/README.md) measured 84.0 % (Wilson 95 % interval 80.9 % to 86.7 %, 600 runs) with the default simulation and the `promo` control. The shortfall is a bias toward zero, not intervals that are too narrow: the standard errors match the spread of the estimates. The sales peaks explain only part of it. Without them coverage is 89 %; with half the default confounding from season and peaks it is 95 %, and with twice as much, 35 %. Reproduce the benchmark with `uv run --group docs python examples/benchmark.py` and the study with `uv run python scripts/coverage_study.py` (about 19 minutes on a 10-core Apple M4).
 
 ## Install
 
@@ -132,7 +132,7 @@ SKU-004: -1.07 [-1.26, -0.89]  naive +0.35  ->  96.10 to 115.33 (capped at the t
 More:
 
 - `elastica.estimate(panel, pooled=True)`: one estimate across products with product fixed effects, for SKUs with little history.
-- `elastica.EstimateOptions(learner=..., folds=Folds.TIME, n_folds=5, n_repeats=3, confidence=0.9)`: any scikit-learn regressor works as `learner`. Time-blocked folds are more conservative and need about three seasons of history.
+- `elastica.EstimateOptions(learner=..., folds=Folds.TIME, n_folds=5, n_repeats=3, confidence=0.9)`: any scikit-learn regressor works as `learner`. Time-blocked folds keep neighbouring periods apart, but in the [coverage study](https://github.com/DiegoTepichin/elastica/blob/main/docs/coverage/README.md) with the `promo` control their 95 % intervals contained the truth in 4.7 % of runs with two years of daily data and 61 % with three or four years, against 84 % to 86 % with the default random folds on two or four years. Their estimates were biased toward zero and their intervals too narrow, so do not read them as the more cautious choice.
 - `elastica.estimate_elasticity(y, d, x)`: the estimator on raw arrays.
 - `elastica.demand_curve(...)`, `estimates_frame`, `recommendations_frame`: tables for plotting and reporting.
 
